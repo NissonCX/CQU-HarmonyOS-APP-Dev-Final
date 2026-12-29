@@ -97,9 +97,13 @@ export class ExportManager {
       }
 
       // 写入文件
-      const file = fileIo.openSync(filePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      fileIo.writeSync(file.fd, content);
-      fileIo.closeSync(file.fd);
+      const file: fileIo.File = await fileIo.open(filePath,
+        fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+      try {
+        await fileIo.write(file.fd, content);
+      } finally {
+        await fileIo.close(file.fd);
+      }
 
       return {
         success: true,
